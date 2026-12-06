@@ -911,12 +911,423 @@
   <script>
     /* ========================================================================
        CONFIGURACIÓN DE ENVÍO AUTOMÁTICO A GOOGLE SHEETS (GOOGLE APPS SCRIPT)
-       Pega aquí la URL de tu aplicación web generada en Google Apps Script:
+       Puedes pegar tu URL aquí o guardarla desde el botón de ajuste en la web.
        ======================================================================== */
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzMni4KUe699yA9vGtr1JhrJEDDGhQbBUZqQ7kzzOL1mz0pwm6427hJVOsjfR0pXQeg/exec";
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzMni4KUe699yA9vGtr1JhrJEDDGhQbBUZqQ7kzzOL1mz0pwm6427hJVOsjfR0pXQeg/exec";
+
+    function getScriptUrl() {
+      try {
+        const saved = localStorage.getItem("fases_sistema_script_url");
+        if (saved && saved.trim().startsWith("https://")) {
+          return saved.trim();
+        }
+      } catch (e) {
+        // Ignorar restricciones de almacenamiento del navegador
+      }
+      return DEFAULT_SCRIPT_URL;
+    }
 
     // Datos estructurados de las 6 fases de implementación de un sistema
-// ... existing code ... -->
+    const phasesData = [
+      {
+        number: 1,
+        tag: "Fase 1 de 6 • Diagnóstico",
+        title: "Identificación de necesidades",
+        conceptTitle: "¿En qué consiste esta fase?",
+        conceptText: "Consiste en reconocer y comprender qué problema o necesidad real existe antes de crear cualquier programa.",
+        exampleTitle: "Ejemplo: Sistema de Calificaciones",
+        exampleText: "Los docentes del colegio registran notas en hojas sueltas y tardan mucho en organizarlas y consultarlas. Se identifica la necesidad de centralizar y agilizar este proceso.",
+        visualType: "needs"
+      },
+      {
+        number: 2,
+        tag: "Fase 2 de 6 • Límites del proyecto",
+        title: "Definición del alcance",
+        conceptTitle: "¿En qué consiste esta fase?",
+        conceptText: "Consiste en establecer con claridad qué funciones sí tendrá el sistema y cuáles quedan fuera en esta etapa.",
+        exampleTitle: "Ejemplo: Sistema de Calificaciones",
+        exampleText: "El sistema permitirá registrar estudiantes, asignaturas y calificaciones; pero NO incluirá cobro de pensiones ni control de asistencia.",
+        visualType: "scope"
+      },
+      {
+        number: 3,
+        tag: "Fase 3 de 6 • Información",
+        title: "Análisis de requisitos",
+        conceptTitle: "¿En qué consiste esta fase?",
+        conceptText: "Consiste en identificar qué necesitan los usuarios, qué datos debe recibir el sistema y qué resultados debe entregar.",
+        exampleTitle: "Ejemplo: Sistema de Calificaciones",
+        exampleText: "Entradas: nombres, apellidos, asignaturas y notas parciales. Salidas: promedio por asignatura, estado (aprobado/reprobado) y boletín de notas.",
+        visualType: "requirements"
+      },
+      {
+        number: 4,
+        tag: "Fase 4 de 6 • Planificación visual y de datos",
+        title: "Diseño del sistema",
+        conceptTitle: "¿En qué consiste esta fase?",
+        conceptText: "Consiste en organizar cómo funcionará el sistema: sus pantallas, botones, formularios y la estructura de sus datos.",
+        exampleTitle: "Ejemplo: Sistema de Calificaciones",
+        exampleText: "Se diseña el formulario de ingreso de notas, botones de guardar/calcular y tablas organizadas para Estudiantes y Calificaciones.",
+        visualType: "design"
+      },
+      {
+        number: 5,
+        tag: "Fase 5 de 6 • Construcción y puesta en marcha",
+        title: "Desarrollo e implementación",
+        conceptTitle: "¿En qué consiste esta fase?",
+        conceptText: "Consiste en construir el programa según el diseño y ponerlo en funcionamiento real con los usuarios.",
+        exampleTitle: "Ejemplo: Sistema de Calificaciones",
+        exampleText: "Se programa el sistema, se instala en los equipos de la institución y se capacita a los docentes para que empiecen a usarlo.",
+        visualType: "development"
+      },
+      {
+        number: 6,
+        tag: "Fase 6 de 6 • Calidad y evolución",
+        title: "Pruebas y mantenimiento",
+        conceptTitle: "¿En qué consiste esta fase?",
+        conceptText: "Consiste en comprobar que el sistema funcione sin fallos, corregir errores detectados y aplicar mejoras continuas.",
+        exampleTitle: "Ejemplo: Sistema de Calificaciones",
+        exampleText: "Se prueban cálculos de promedios, se corrige un redondeo incorrecto y luego se agregan reportes PDF según pedidos de los docentes.",
+        visualType: "testing"
+      }
+    ];
+
+    // Preguntas de opción múltiple para la actividad final
+    const quizData = [
+      {
+        question: "1. ¿Qué ocurre en la fase de Identificación de necesidades?",
+        options: [
+          "Se programa el código fuente y se instala el software en los equipos.",
+          "Se reconoce el problema real que se desea resolver, como docentes que necesitan organizar calificaciones.",
+          "Se dibujan los botones y colores finales de todas las pantallas."
+        ],
+        correct: 1,
+        feedback: "¡Correcto! Identificar necesidades es detectar el problema antes de planificar o programar."
+      },
+      {
+        question: "2. En un sistema de registro de calificaciones, ¿qué corresponde a la Definición del alcance?",
+        options: [
+          "Decidir que el sistema registrará estudiantes, asignaturas y notas, pero no cobrará pensiones.",
+          "Corregir un error de redondeo en el promedio final.",
+          "Crear las tablas de la base de datos."
+        ],
+        correct: 0,
+        feedback: "¡Muy bien! El alcance define qué funciones sí hará el sistema y cuáles no."
+      },
+      {
+        question: "3. ¿Cuál es el enfoque principal del Análisis de requisitos?",
+        options: [
+          "Capacitar a los docentes en el uso diario del sistema.",
+          "Determinar qué necesitan los usuarios, qué datos entran y qué resultados debe generar el sistema.",
+          "Realizar mantenimiento preventivo un año después."
+        ],
+        correct: 1,
+        feedback: "¡Excelente! El análisis de requisitos precisa la información necesaria y los resultados esperados."
+      },
+      {
+        question: "4. ¿Qué se organiza durante el Diseño del sistema?",
+        options: [
+          "Únicamente la compra de computadoras para el laboratorio.",
+          "Cómo funcionará el sistema: pantallas, botones, formularios y organización de datos.",
+          "La eliminación de los registros antiguos en papel."
+        ],
+        correct: 1,
+        feedback: "¡Así es! En el diseño se planifica la estructura visual y de datos antes de construir."
+      },
+      {
+        question: "5. ¿Qué actividades caracterizan a Desarrollo e implementación y a Pruebas y mantenimiento?",
+        options: [
+          "Construir y poner en funcionamiento el sistema; luego comprobar su uso, corregir errores y mejorar.",
+          "Solo redactar el problema sin hablar con los usuarios.",
+          "Definir únicamente qué botones no se van a programar."
+        ],
+        correct: 0,
+        feedback: "¡Perfecto! Primero se construye y pone en marcha, y luego se prueba, corrige y mejora."
+      }
+    ];
+
+    // Estado de la aplicación
+    let currentPhaseIndex = 0; // 0 a 5
+    let visitedPhases = new Set([0]);
+    let userAnswers = Array(quizData.length).fill(null);
+    let quizSubmitted = false;
+
+    // Generar ilustración/ejemplo visual según la fase
+    function renderVisualStage(type) {
+      if (type === "needs") {
+        return `
+          <svg width="68" height="68" viewBox="0 0 24 24" fill="none" stroke="#0066cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:0.6rem;">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <line x1="11" y1="8" x2="11" y2="14"></line>
+            <line x1="8" y1="11" x2="14" y2="11"></line>
+          </svg>
+          <strong style="color:var(--azul-oscuro); font-size:1rem;">Problema Detectado</strong>
+          <p style="font-size:0.88rem; color:var(--texto-secundario); margin-top:0.35rem;">
+            Hojas dispersas y cálculos manuales de notas generan demoras y posibles errores.
+          </p>
+        `;
+      }
+
+      if (type === "scope") {
+        return `
+          <strong style="color:var(--azul-oscuro); font-size:0.98rem;">Alcance del Sistema Escolar</strong>
+          <ul class="mini-list">
+            <li><span>Registrar estudiantes y asignaturas</span> <span class="badge-yes">SÍ INCLUYE</span></li>
+            <li><span>Ingresar y consultar calificaciones</span> <span class="badge-yes">SÍ INCLUYE</span></li>
+            <li><span>Cobro de pensiones o matrícula</span> <span class="badge-no">NO INCLUYE</span></li>
+          </ul>
+        `;
+      }
+
+      if (type === "requirements") {
+        return `
+          <strong style="color:var(--azul-oscuro); font-size:0.98rem;">Flujo de Información</strong>
+          <ul class="mini-list">
+            <li><span>📥 Datos de entrada</span> <span style="color:var(--azul-primario);">Estudiante + Nota</span></li>
+            <li><span>⚙️ Proceso</span> <span style="color:var(--azul-primario);">Cálculo de promedio</span></li>
+            <li><span>📤 Resultado</span> <span style="color:#065f46;">Reporte de notas</span></li>
+          </ul>
+        `;
+      }
+
+      if (type === "design") {
+        return `
+          <div class="ui-mockup">
+            <div class="ui-mockup-bar">
+              <span>Boceto: Registro de Notas</span>
+              <div class="ui-dots"><span></span><span></span><span></span></div>
+            </div>
+            <div class="ui-mockup-body">
+              <div class="mock-field">👤 Estudiante: Ana Morales</div>
+              <div class="mock-field">📚 Asignatura: Programación</div>
+              <div class="mock-field">📝 Calificación: 9.50</div>
+              <button type="button" class="mock-btn" onclick="this.textContent='✓ Diseño validado'">Guardar Calificación</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (type === "development") {
+        return `
+          <div class="ui-mockup">
+            <div class="ui-mockup-bar">
+              <span>Simulador Rápido de Promedio</span>
+              <div class="ui-dots"><span></span><span></span><span></span></div>
+            </div>
+            <div class="ui-mockup-body">
+              <div style="display:flex; gap:0.4rem; margin-bottom:0.5rem;">
+                <input id="simNota1" type="number" min="0" max="10" step="0.1" value="9.0" aria-label="Nota 1" style="width:50%; padding:0.35rem; border:1px solid var(--celeste-borde); border-radius:6px;" />
+                <input id="simNota2" type="number" min="0" max="10" step="0.1" value="10.0" aria-label="Nota 2" style="width:50%; padding:0.35rem; border:1px solid var(--celeste-borde); border-radius:6px;" />
+              </div>
+              <button type="button" class="mock-btn" onclick="calcularSimulacro()">Calcular Promedio</button>
+              <div id="simResultado" style="margin-top:0.5rem; font-weight:700; color:var(--azul-oscuro); text-align:center;">
+                Promedio: 9.50 / 10
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <svg width="68" height="68" viewBox="0 0 24 24" fill="none" stroke="#0066cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:0.6rem;">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <polyline points="9 12 11 14 15 10"></polyline>
+        </svg>
+        <strong style="color:var(--azul-oscuro); font-size:1rem;">Verificación y Mejora</strong>
+        <p style="font-size:0.88rem; color:var(--texto-secundario); margin-top:0.35rem;">
+          Comprobar con casos reales, corregir errores y actualizar el sistema cuando surjan nuevas necesidades.
+        </p>
+      `;
+    }
+
+    // Calculadora interactiva de ejemplo en Fase 5
+    function calcularSimulacro() {
+      const n1Input = document.getElementById("simNota1");
+      const n2Input = document.getElementById("simNota2");
+      const resEl = document.getElementById("simResultado");
+      if (!n1Input || !n2Input || !resEl) return;
+
+      const n1 = parseFloat(n1Input.value);
+      const n2 = parseFloat(n2Input.value);
+
+      if (isNaN(n1) || isNaN(n2) || n1 < 0 || n1 > 10 || n2 < 0 || n2 > 10) {
+        resEl.style.color = "#991b1b";
+        resEl.textContent = "Ingresa notas válidas entre 0 y 10.";
+        return;
+      }
+
+      const prom = ((n1 + n2) / 2).toFixed(2);
+      resEl.style.color = "#065f46";
+      resEl.textContent = `Promedio: ${prom} / 10 (${prom >= 7 ? "Aprobado" : "Refuerzo"})`;
+    }
+
+    // Actualizar barra superior de progreso
+    function updateProgress() {
+      const progressBar = document.getElementById("progressBar");
+      const progressText = document.getElementById("progressText");
+      const coverVisible = !document.getElementById("coverSection").classList.contains("hidden");
+      const quizVisible = !document.getElementById("quizSection").classList.contains("hidden");
+
+      if (coverVisible) {
+        progressBar.style.width = "0%";
+        progressText.textContent = "Inicio";
+      } else if (quizVisible) {
+        progressBar.style.width = "100%";
+        progressText.textContent = "Evaluación";
+      } else {
+        const pct = Math.round(((currentPhaseIndex + 1) / phasesData.length) * 85);
+        progressBar.style.width = `${pct}%`;
+        progressText.textContent = `Fase ${currentPhaseIndex + 1} de ${phasesData.length}`;
+      }
+    }
+
+    // Renderizar selector numérico de fases
+    function renderStepper() {
+      const stepper = document.getElementById("stepperNav");
+      stepper.innerHTML = "";
+
+      phasesData.forEach((phase, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "step-dot";
+        btn.textContent = phase.number;
+        btn.setAttribute("aria-label", `Ir a Fase ${phase.number}: ${phase.title}`);
+
+        if (idx === currentPhaseIndex) {
+          btn.classList.add("active");
+        } else if (visitedPhases.has(idx)) {
+          btn.classList.add("completed");
+        }
+
+        btn.addEventListener("click", () => {
+          currentPhaseIndex = idx;
+          visitedPhases.add(idx);
+          renderPhase();
+        });
+
+        stepper.appendChild(btn);
+      });
+    }
+
+    // Renderizar tarjeta de la fase activa
+    function renderPhase() {
+      const phase = phasesData[currentPhaseIndex];
+      const card = document.getElementById("phaseCard");
+
+      card.innerHTML = `
+        <div class="phase-header">
+          <div class="phase-number">${phase.number}</div>
+          <div class="phase-title-group">
+            <span>${phase.tag}</span>
+            <h2>${phase.title}</h2>
+          </div>
+        </div>
+        <div class="phase-grid">
+          <div>
+            <div class="concept-box">
+              <h3>${phase.conceptTitle}</h3>
+              <p>${phase.conceptText}</p>
+            </div>
+            <div class="example-box">
+              <div class="example-tag">🏫 ${phase.exampleTitle}</div>
+              <p style="color:var(--texto-principal); font-size:0.96rem;">${phase.exampleText}</p>
+            </div>
+          </div>
+          <div class="visual-stage">
+            ${renderVisualStage(phase.visualType)}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btnPrevText").textContent =
+        currentPhaseIndex === 0 ? "Portada" : "Fase Anterior";
+
+      document.getElementById("btnNextText").textContent =
+        currentPhaseIndex === phasesData.length - 1 ? "Ir a la Actividad Final" : "Siguiente Fase";
+
+      renderStepper();
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Mostrar sección de fases
+    function showPhasesSection(index = 0) {
+      currentPhaseIndex = index;
+      visitedPhases.add(index);
+      document.getElementById("coverSection").classList.add("hidden");
+      document.getElementById("quizSection").classList.add("hidden");
+      document.getElementById("phasesSection").classList.remove("hidden");
+      renderPhase();
+    }
+
+    // Mostrar sección de cuestionario
+    function showQuizSection() {
+      document.getElementById("coverSection").classList.add("hidden");
+      document.getElementById("phasesSection").classList.add("hidden");
+      document.getElementById("quizSection").classList.remove("hidden");
+      renderQuiz();
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Renderizar preguntas del cuestionario
+    function renderQuiz() {
+      const container = document.getElementById("quizContainer");
+      const letters = ["A", "B", "C"];
+      container.innerHTML = "";
+
+      quizData.forEach((q, qIdx) => {
+        const qCard = document.createElement("div");
+        qCard.className = "question-card";
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "question-title";
+        titleEl.textContent = q.question;
+        qCard.appendChild(titleEl);
+
+        const optList = document.createElement("div");
+        optList.className = "options-list";
+
+        q.options.forEach((optText, oIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.disabled = quizSubmitted;
+
+          if (!quizSubmitted && userAnswers[qIdx] === oIdx) {
+            btn.classList.add("selected");
+          }
+
+          if (quizSubmitted) {
+            if (oIdx === q.correct) {
+              btn.classList.add("correct");
+            } else if (userAnswers[qIdx] === oIdx && oIdx !== q.correct) {
+              btn.classList.add("incorrect");
+            }
+          }
+
+          btn.innerHTML = `<span class="option-letter">${letters[oIdx]}</span><span>${optText}</span>`;
+          btn.addEventListener("click", () => selectOption(qIdx, oIdx));
+          optList.appendChild(btn);
+        });
+
+        qCard.appendChild(optList);
+
+        const fbEl = document.createElement("div");
+        fbEl.className = "feedback-msg";
+        if (quizSubmitted) {
+          const isOk = userAnswers[qIdx] === q.correct;
+          fbEl.classList.add("show", isOk ? "ok" : "err");
+          fbEl.textContent = isOk
+            ? q.feedback
+            : `Revisa este punto: ${q.feedback}`;
+        }
+        qCard.appendChild(fbEl);
+
+        container.appendChild(qCard);
+      });
+    }
+
     // Seleccionar una opción en el cuestionario
     function selectOption(qIndex, oIndex) {
       if (quizSubmitted) return;
@@ -928,16 +1339,16 @@
     // Enviar calificación automáticamente a Google Sheets vía Google Apps Script
     async function enviarCalificacionAGoogleSheets(datosReporte) {
       const statusEl = document.getElementById("deliveryStatus");
+      const activeUrl = getScriptUrl();
 
-      if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("PEGA_AQUI")) {
-        statusEl.innerHTML = "⚠️ <strong>Modo Local:</strong> Pega tu enlace de Google Apps Script en el código para registrar las notas en tu hoja de cálculo.";
+      if (!activeUrl || activeUrl.includes("PEGA_AQUI")) {
+        statusEl.innerHTML = "⚠️ <strong>Enlace pendiente:</strong> Pega la URL de Google Apps Script en el código para guardar las notas automáticamente.";
         return;
       }
 
       try {
         statusEl.textContent = "⏳ Registrando calificación en la hoja del docente...";
-        // Se usa mode: 'no-cors' y text/plain para que funcione sin bloqueos CORS incluso desde archivo local
-        await fetch(GOOGLE_SCRIPT_URL, {
+        await fetch(activeUrl, {
           method: "POST",
           mode: "no-cors",
           headers: {
@@ -946,31 +1357,145 @@
           body: JSON.stringify(datosReporte)
         });
 
-        statusEl.innerHTML = "✅ <strong>¡Calificación registrada en Google Sheets correctamente!</strong>";
+        statusEl.innerHTML = "✅ <strong>¡Calificación enviada al registro del docente!</strong>";
       } catch (error) {
-        statusEl.innerHTML = "📶 Sin conexión a Internet. Toma una captura de pantalla de tu nota para entregar al docente.";
+        statusEl.innerHTML = "📶 No se pudo confirmar el envío por red. Toma una captura de pantalla de tu nota.";
       }
     }
 
-    // Calificar cuestionario y disparar envío
-    document.getElementById("btnSubmitQuiz").addEventListener("click", () => {
-// ... existing code ... -->
-      scoreBanner.classList.add("show");
-      document.getElementById("btnSubmitQuiz").classList.add("hidden");
-      document.getElementById("btnResetQuiz").classList.remove("hidden");
-      document.getElementById("studentName").disabled = true;
-      document.getElementById("studentCourse").disabled = true;
+    // Registrar eventos de botones de forma segura
+    function initEvents() {
+      const btnStart = document.getElementById("btnStart");
+      if (btnStart) {
+        btnStart.addEventListener("click", () => {
+          showPhasesSection(0);
+        });
+      }
 
-      // Enviar los datos a Google Sheets
-      enviarCalificacionAGoogleSheets({
-        fecha: new Date().toLocaleString("es-EC"),
-        estudiante: studentName,
-        curso: studentCourse,
-        aciertos: `${score} de ${quizData.length}`,
-        nota: notaSobre10,
-        detalle: detalleRespuestas.join(" | ")
-      });
+      const btnPrev = document.getElementById("btnPrev");
+      if (btnPrev) {
+        btnPrev.addEventListener("click", () => {
+          if (currentPhaseIndex === 0) {
+            document.getElementById("phasesSection").classList.add("hidden");
+            document.getElementById("coverSection").classList.remove("hidden");
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            currentPhaseIndex--;
+            visitedPhases.add(currentPhaseIndex);
+            renderPhase();
+          }
+        });
+      }
+
+      const btnNext = document.getElementById("btnNext");
+      if (btnNext) {
+        btnNext.addEventListener("click", () => {
+          if (currentPhaseIndex < phasesData.length - 1) {
+            currentPhaseIndex++;
+            visitedPhases.add(currentPhaseIndex);
+            renderPhase();
+          } else {
+            showQuizSection();
+          }
+        });
+      }
+
+      const btnBackToPhases = document.getElementById("btnBackToPhases");
+      if (btnBackToPhases) {
+        btnBackToPhases.addEventListener("click", () => {
+          showPhasesSection(phasesData.length - 1);
+        });
+      }
+
+      const btnSubmitQuiz = document.getElementById("btnSubmitQuiz");
+      if (btnSubmitQuiz) {
+        btnSubmitQuiz.addEventListener("click", () => {
+          const studentName = document.getElementById("studentName").value.trim();
+          const studentCourse = document.getElementById("studentCourse").value;
+          const alertBox = document.getElementById("quizAlert");
+
+          const allAnswered = userAnswers.every((ans) => ans !== null);
+          if (!studentName || !allAnswered) {
+            alertBox.textContent = !studentName
+              ? "Por favor, escribe tus apellidos y nombres antes de enviar."
+              : "Por favor, responde las 5 preguntas antes de calificar.";
+            alertBox.style.display = "block";
+            alertBox.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+          }
+
+          alertBox.style.display = "none";
+          quizSubmitted = true;
+
+          let score = 0;
+          const detalleRespuestas = quizData.map((q, idx) => {
+            const isCorrect = userAnswers[idx] === q.correct;
+            if (isCorrect) score++;
+            return `P${idx + 1}:${isCorrect ? "OK" : "ERR"}`;
+          });
+
+          renderQuiz();
+
+          const notaSobre10 = ((score / quizData.length) * 10).toFixed(2);
+          const scoreBanner = document.getElementById("scoreBanner");
+          const scoreValue = document.getElementById("scoreValue");
+          const scoreMessage = document.getElementById("scoreMessage");
+
+          scoreValue.textContent = `${score} / ${quizData.length} (${notaSobre10}/10)`;
+
+          if (score === 5) {
+            scoreMessage.textContent = "¡Excelente trabajo! Dominas las 6 fases de implementación de un sistema.";
+          } else if (score >= 3) {
+            scoreMessage.textContent = "¡Buen avance! Revisa la retroalimentación de las preguntas para reforzar.";
+          } else {
+            scoreMessage.textContent = "Te recomendamos repasar las fases y volver a intentar la actividad.";
+          }
+
+          scoreBanner.classList.add("show");
+          btnSubmitQuiz.classList.add("hidden");
+          document.getElementById("btnResetQuiz").classList.remove("hidden");
+          document.getElementById("studentName").disabled = true;
+          document.getElementById("studentCourse").disabled = true;
+          scoreBanner.scrollIntoView({ behavior: "smooth", block: "center" });
+
+          enviarCalificacionAGoogleSheets({
+            fecha: new Date().toLocaleString("es-EC"),
+            estudiante: studentName,
+            curso: studentCourse,
+            aciertos: `${score} de ${quizData.length}`,
+            nota: notaSobre10,
+            detalle: detalleRespuestas.join(" | ")
+          });
+        });
+      }
+
+      const btnResetQuiz = document.getElementById("btnResetQuiz");
+      if (btnResetQuiz) {
+        btnResetQuiz.addEventListener("click", () => {
+          userAnswers = Array(quizData.length).fill(null);
+          quizSubmitted = false;
+          document.getElementById("scoreBanner").classList.remove("show");
+          document.getElementById("btnResetQuiz").classList.add("hidden");
+          document.getElementById("btnSubmitQuiz").classList.remove("hidden");
+          document.getElementById("studentName").disabled = false;
+          document.getElementById("studentCourse").disabled = false;
+          document.getElementById("quizAlert").style.display = "none";
+          renderQuiz();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+    }
+
+    // Inicializar al cargar el DOM
+    document.addEventListener("DOMContentLoaded", () => {
+      try {
+        initEvents();
+        updateProgress();
+      } catch (err) {
+        console.error("Error al iniciar la aplicación:", err);
+      }
     });
-
-    // Reiniciar cuestionario
-// ... existing code ... -->
+  </script>
+</body>
+</html>
