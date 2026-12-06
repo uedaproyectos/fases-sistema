@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fases de la Implementación de un Sistema | Informática</title>
+  <style>
+    /* ==========================================================================
+       VARIABLES Y ESTILOS BASE (Paleta: Azul Marino, Azul Brillante, Celeste, Blanco)
+       ========================================================================== */
+    :root {
+      --azul-oscuro: #0a2540;
+      --azul-primario: #0066cc;
+      --azul-hover: #0052a3;
+      --celeste-claro: #e0f2fe;
+      --celeste-medio: #38bdf8;
+      --celeste-borde: #bae6fd;
+      --blanco: #ffffff;
+      --fondo-suave: #f0f9ff;
+      --texto-principal: #1e293b;
+      --texto-secundario: #475569;
+      --verde-ok: #10b981;
+      --verde-fondo: #d1fae5;
+      --rojo-error: #ef4444;
+      --rojo-fondo: #fee2e2;
+      --sombra-suave: 0 10px 25px -5px rgba(10, 37, 64, 0.08), 0 8px 10px -6px rgba(10, 37, 64, 0.04);
+      --radio-tarjeta: 20px;
+      --radio-boton: 12px;
+      --transicion: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, var(--fondo-suave) 0%, #e0f2fe 100%);
+      color: var(--texto-principal);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       BARRA SUPERIOR Y PROGRESO
+       ========================================================================== */
+    header {
+      background-color: var(--blanco);
+      border-bottom: 2px solid var(--celeste-borde);
+      padding: 0.85rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(10, 37, 64, 0.05);
+    }
+
+    .header-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      color: var(--azul-oscuro);
+      font-size: 1.05rem;
+    }
+
+    .badge-curso {
+      background-color: var(--celeste-claro);
+      color: var(--azul-primario);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--celeste-borde);
+    }
+
+    .progress-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 10px;
+      background-color: var(--celeste-claro);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--celeste-borde);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--celeste-medio), var(--azul-primario));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .progress-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--azul-primario);
+      min-width: 85px;
+      text-align: right;
+    }
+
+    /* ==========================================================================
+       CONTENEDOR PRINCIPAL Y TARJETAS
+       ========================================================================== */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .card {
+      background-color: var(--blanco);
+      border-radius: var(--radio-tarjeta);
+      box-shadow: var(--sombra-suave);
+      border: 1px solid var(--celeste-borde);
+      padding: 2rem;
+      animation: fadeIn 0.45s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       PORTADA (HERO)
+       ========================================================================== */
+    .hero {
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-icon-box {
+      width: 90px;
+      height: 90px;
+      margin: 0 auto 1.25rem;
+      background: linear-gradient(135deg, var(--azul-primario), var(--celeste-medio));
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--blanco);
+      box-shadow: 0 12px 24px rgba(0, 102, 204, 0.25);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      color: var(--azul-oscuro);
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      font-weight: 800;
+    }
+
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 1.75rem;
+      color: var(--texto-secundario);
+      font-size: 1.1rem;
+    }
+
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.65rem;
+      margin-bottom: 2rem;
+    }
+
+    .pill {
+      background-color: var(--fondo-suave);
+      border: 1px solid var(--celeste-borde);
+      color: var(--azul-oscuro);
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* ==========================================================================
+       NAVEGACIÓN RÁPIDA DE FASES (PUNTOS / PASOS)
+       ========================================================================== */
+    .stepper {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .step-dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid var(--celeste-borde);
+      background-color: var(--blanco);
+      color: var(--texto-secundario);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transicion);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-dot:hover {
+      border-color: var(--azul-primario);
+      color: var(--azul-primario);
+    }
+
+    .step-dot.active {
+      background-color: var(--azul-primario);
+      border-color: var(--azul-primario);
+      color: var(--blanco);
+      transform: scale(1.1);
+      box-shadow: 0 4px 10px rgba(0, 102, 204, 0.3);
+    }
+
+    .step-dot.completed {
+      background-color: var(--celeste-claro);
+      border-color: var(--celeste-medio);
+      color: var(--azul-oscuro);
+    }
+
+    /* ==========================================================================
+       CONTENIDO DE CADA FASE
+       ========================================================================== */
+    .phase-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--fondo-suave);
+    }
+
+    .phase-number {
+      background: linear-gradient(135deg, var(--azul-oscuro), var(--azul-primario));
+      color: var(--blanco);
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .phase-title-group span {
+      display: block;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--azul-primario);
+      font-weight: 700;
+    }
+
+    .phase-title-group h2 {
+      font-size: clamp(1.35rem, 3vw, 1.85rem);
+      color: var(--azul-oscuro);
+      line-height: 1.25;
+    }
+
+    .phase-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.75rem;
+      align-items: center;
+    }
+
+    .concept-box {
+      background-color: var(--fondo-suave);
+      border-left: 5px solid var(--azul-primario);
+      padding: 1.15rem 1.25rem;
+      border-radius: 0 14px 14px 0;
+      margin-bottom: 1.25rem;
+    }
+
+    .concept-box h3 {
+      font-size: 1rem;
+      color: var(--azul-oscuro);
+      margin-bottom: 0.35rem;
+    }
+
+    .concept-box p {
+      color: var(--texto-principal);
+      font-size: 1rem;
+    }
+
+    .example-box {
+      background-color: var(--blanco);
+      border: 2px solid var(--celeste-borde);
+      border-radius: 16px;
+      padding: 1.25rem;
+    }
+
+    .example-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background-color: var(--azul-oscuro);
+      color: var(--blanco);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.3rem 0.75rem;
+      border-radius: 8px;
+      margin-bottom: 0.75rem;
+    }
+
+    .visual-stage {
+      background: linear-gradient(180deg, var(--fondo-suave) 0%, var(--celeste-claro) 100%);
+      border: 2px dashed var(--celeste-medio);
+      border-radius: 18px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 270px;
+      text-align: center;
+    }
+
+    /* Elementos visuales interactivos dentro de cada fase */
+    .mini-list {
+      list-style: none;
+      text-align: left;
+      width: 100%;
+      margin-top: 0.5rem;
+    }
+
+    .mini-list li {
+      background: var(--blanco);
+      padding: 0.55rem 0.85rem;
+      border-radius: 10px;
+      margin-bottom: 0.5rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--celeste-borde);
+    }
+
+    .badge-yes {
+      background: var(--verde-fondo);
+      color: #065f46;
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+    }
+
+    .badge-no {
+      background: var(--rojo-fondo);
+      color: #991b1b;
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+    }
+
+    /* Mockup UI para Diseño y Desarrollo */
+    .ui-mockup {
+      background: var(--blanco);
+      border-radius: 12px;
+      border: 2px solid var(--azul-primario);
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0, 102, 204, 0.12);
+      text-align: left;
+    }
+
+    .ui-mockup-bar {
+      background: var(--azul-oscuro);
+      color: var(--blanco);
+      padding: 0.45rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ui-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .ui-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--celeste-medio);
+    }
+
+    .ui-mockup-body {
+      padding: 0.9rem;
+      font-size: 0.85rem;
+    }
+
+    .mock-field {
+      background: var(--fondo-suave);
+      border: 1px solid var(--celeste-borde);
+      padding: 0.4rem 0.65rem;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+      color: var(--texto-secundario);
+    }
+
+    .mock-btn {
+      background: var(--azul-primario);
+      color: var(--blanco);
+      border: none;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: var(--transicion);
+    }
+
+    .mock-btn:hover {
+      background: var(--azul-hover);
+    }
+
+    /* ==========================================================================
+       BOTONES DE NAVEGACIÓN
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1.5rem;
+      border-radius: var(--radio-boton);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: var(--transicion);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background-color: var(--azul-primario);
+      color: var(--blanco);
+      box-shadow: 0 4px 12px rgba(0, 102, 204, 0.25);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--azul-hover);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background-color: var(--blanco);
+      color: var(--azul-primario);
+      border-color: var(--celeste-borde);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--fondo-suave);
+      border-color: var(--azul-primario);
+    }
+
+    .btn-lg {
+      padding: 1rem 2.25rem;
+      font-size: 1.15rem;
+    }
+
+    .nav-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 2px solid var(--fondo-suave);
+      gap: 1rem;
+    }
+
+    /* ==========================================================================
+       ACTIVIDAD FINAL (QUIZ INTERACTIVO + DATOS ESTUDIANTE)
+       ========================================================================== */
+    .quiz-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .quiz-header h2 {
+      color: var(--azul-oscuro);
+      font-size: 1.75rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .student-info-box {
+      background: linear-gradient(135deg, var(--fondo-suave), var(--celeste-claro));
+      border: 2px solid var(--celeste-medio);
+      border-radius: 16px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .student-info-box h3 {
+      color: var(--azul-oscuro);
+      font-size: 1.05rem;
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .student-fields {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 1rem;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .input-group label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--azul-oscuro);
+    }
+
+    .input-group input,
+    .input-group select {
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      border: 2px solid var(--celeste-borde);
+      font-size: 0.95rem;
+      font-family: inherit;
+      background-color: var(--blanco);
+      color: var(--texto-principal);
+      transition: var(--transicion);
+    }
+
+    .input-group input:focus,
+    .input-group select:focus {
+      outline: none;
+      border-color: var(--azul-primario);
+    }
+
+    .question-card {
+      background-color: var(--fondo-suave);
+      border: 1px solid var(--celeste-borde);
+      border-radius: 16px;
+      padding: 1.35rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .question-title {
+      font-weight: 700;
+      color: var(--azul-oscuro);
+      margin-bottom: 0.9rem;
+      font-size: 1.05rem;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .option-btn {
+      text-align: left;
+      background-color: var(--blanco);
+      border: 2px solid var(--celeste-borde);
+      border-radius: 12px;
+      padding: 0.8rem 1rem;
+      font-size: 0.96rem;
+      color: var(--texto-principal);
+      cursor: pointer;
+      transition: var(--transicion);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 500;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--azul-primario);
+      background-color: var(--celeste-claro);
+    }
+
+    .option-btn.selected {
+      border-color: var(--azul-primario);
+      background-color: var(--celeste-claro);
+      font-weight: 700;
+      color: var(--azul-oscuro);
+    }
+
+    .option-btn.correct {
+      border-color: var(--verde-ok);
+      background-color: var(--verde-fondo);
+      color: #065f46;
+      font-weight: 700;
+    }
+
+    .option-btn.incorrect {
+      border-color: var(--rojo-error);
+      background-color: var(--rojo-fondo);
+      color: #991b1b;
+    }
+
+    .option-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: var(--fondo-suave);
+      border: 1px solid var(--celeste-borde);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .feedback-msg {
+      margin-top: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback-msg.show {
+      display: block;
+    }
+
+    .feedback-msg.ok {
+      background-color: var(--verde-fondo);
+      color: #065f46;
+      border: 1px solid var(--verde-ok);
+    }
+
+    .feedback-msg.err {
+      background-color: var(--rojo-fondo);
+      color: #991b1b;
+      border: 1px solid var(--rojo-error);
+    }
+
+    .score-banner {
+      background: linear-gradient(135deg, var(--azul-oscuro), var(--azul-primario));
+      color: var(--blanco);
+      border-radius: 16px;
+      padding: 1.75rem;
+      text-align: center;
+      margin-top: 1.5rem;
+      display: none;
+    }
+
+    .score-banner.show {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .score-number {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--celeste-medio);
+      margin: 0.25rem 0;
+    }
+
+    .delivery-status {
+      margin-top: 1rem;
+      padding: 0.7rem 1rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      display: inline-block;
+    }
+
+    .alert-box {
+      background-color: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      margin-top: 1rem;
+      text-align: center;
+      font-weight: 600;
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.25rem;
+      color: var(--texto-secundario);
+      font-size: 0.88rem;
+    }
+
+    /* ==========================================================================
+       DISEÑO RESPONSIVO (Celulares, Tabletas y Computadoras)
+       ========================================================================== */
+    @media (max-width: 768px) {
+      .card {
+        padding: 1.35rem;
+      }
+
+      .phase-grid,
+      .student-fields {
+        grid-template-columns: 1fr;
+      }
+
+      .visual-stage {
+        min-height: 220px;
+      }
+
+      .nav-controls {
+        flex-direction: column-reverse;
+      }
+
+      .nav-controls .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR CON PROGRESO -->
+  <header>
+    <div class="header-container">
+      <div class="header-top">
+        <div class="brand">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0066cc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          <span>Bachillerato Técnico en Informática</span>
+        </div>
+        <span class="badge-curso">2.º de Bachillerato</span>
+      </div>
+      <div class="progress-wrapper" aria-label="Progreso de aprendizaje">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressBar"></div>
+        </div>
+        <span class="progress-label" id="progressText">Inicio</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main>
+    <!-- 1. SECCIÓN PORTADA -->
+    <section id="coverSection" class="card hero">
+      <div class="hero-icon-box" aria-hidden="true">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+          <polyline points="2 17 12 22 22 17"></polyline>
+          <polyline points="2 12 12 17 22 12"></polyline>
+        </svg>
+      </div>
+      <h1>Fases de la Implementación de un Sistema</h1>
+      <p>
+        Aprende paso a paso cómo se planifica, construye y pone en marcha un software real, aplicando cada etapa en la creación de un <strong>Sistema de Registro de Calificaciones</strong> para una institución educativa.
+      </p>
+      <div class="hero-pills">
+        <span class="pill">📘 6 Fases Clave</span>
+        <span class="pill">🏫 Caso Práctico Escolar</span>
+        <span class="pill">✅ Evaluación Interactiva</span>
+      </div>
+      <button type="button" class="btn btn-primary btn-lg" id="btnStart">
+        <span>Comenzar</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </button>
+    </section>
+
+    <!-- 2. SECCIÓN DE FASES (TARJETAS DINÁMICAS) -->
+    <section id="phasesSection" class="hidden">
+      <!-- Indicador visual de pasos -->
+      <nav class="stepper" id="stepperNav" aria-label="Navegación entre fases"></nav>
+
+      <!-- Tarjeta de contenido de la fase actual -->
+      <article class="card" id="phaseCard"></article>
+
+      <!-- Controles Anterior / Siguiente -->
+      <div class="nav-controls">
+        <button type="button" class="btn btn-secondary" id="btnPrev">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span id="btnPrevText">Anterior</span>
+        </button>
+
+        <button type="button" class="btn btn-primary" id="btnNext">
+          <span id="btnNextText">Siguiente Fase</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. SECCIÓN ACTIVIDAD FINAL (CUESTIONARIO DE 5 PREGUNTAS) -->
+    <section id="quizSection" class="card hidden">
+      <div class="quiz-header">
+        <span class="badge-curso">Actividad de Comprobación</span>
+        <h2>Pon a prueba tus conocimientos</h2>
+        <p style="color: var(--texto-secundario);">Ingresa tus datos, responde las 5 preguntas y envía tu calificación al docente.</p>
+      </div>
+
+      <!-- Datos del estudiante para identificar la calificación enviada -->
+      <div class="student-info-box">
+        <h3>👨‍🎓 Datos del Estudiante</h3>
+        <div class="student-fields">
+          <div class="input-group">
+            <label for="studentName">Apellidos y Nombres *</label>
+            <input type="text" id="studentName" placeholder="Ej. Pérez Gómez Juan Carlos" required />
+          </div>
+          <div class="input-group">
+            <label for="studentCourse">Curso y Paralelo *</label>
+            <select id="studentCourse">
+              <option value="2.º Bachillerato Informática - A">2.º Bachillerato Informática - "A"</option>
+              <option value="2.º Bachillerato Informática - B">2.º Bachillerato Informática - "B"</option>
+              <option value="2.º Bachillerato Informática - C">2.º Bachillerato Informática - "C"</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="quizContainer"></div>
+
+      <div id="quizAlert" class="alert-box">
+        Por favor, escribe tu nombre completo y responde las 5 preguntas antes de calificar.
+      </div>
+
+      <div class="nav-controls" style="justify-content: center; flex-wrap: wrap;">
+        <button type="button" class="btn btn-secondary" id="btnBackToPhases">
+          ← Repasar Fases
+        </button>
+        <button type="button" class="btn btn-primary" id="btnSubmitQuiz">
+          Calificar y Enviar al Docente
+        </button>
+        <button type="button" class="btn btn-secondary hidden" id="btnResetQuiz">
+          ↻ Volver a realizar la actividad
+        </button>
+      </div>
+
+      <div id="scoreBanner" class="score-banner">
+        <p style="font-weight: 600; opacity: 0.9;">Tu calificación obtenida es:</p>
+        <div class="score-number" id="scoreValue">0 / 5</div>
+        <p id="scoreMessage"></p>
+        <div class="delivery-status" id="deliveryStatus">Enviando calificación al docente...</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Recurso Educativo Interactivo • Segundo de Bachillerato Técnico en Informática
+  </footer>
+
+  <!-- ==========================================================================
+       LÓGICA JAVASCRIPT (Navegación, Ejemplos Interactivos, Evaluación y Envío)
+       ========================================================================== -->
+  <script>
+    /* ========================================================================
+       CONFIGURACIÓN DE ENVÍO AUTOMÁTICO A GOOGLE SHEETS (GOOGLE APPS SCRIPT)
+       Pega aquí la URL de tu aplicación web generada en Google Apps Script:
+       ======================================================================== */
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzMni4KUe699yA9vGtr1JhrJEDDGhQbBUZqQ7kzzOL1mz0pwm6427hJVOsjfR0pXQeg/exec";
+
+    // Datos estructurados de las 6 fases de implementación de un sistema
+// ... existing code ... -->
+    // Seleccionar una opción en el cuestionario
+    function selectOption(qIndex, oIndex) {
+      if (quizSubmitted) return;
+      userAnswers[qIndex] = oIndex;
+      document.getElementById("quizAlert").style.display = "none";
+      renderQuiz();
+    }
+
+    // Enviar calificación automáticamente a Google Sheets vía Google Apps Script
+    async function enviarCalificacionAGoogleSheets(datosReporte) {
+      const statusEl = document.getElementById("deliveryStatus");
+
+      if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("PEGA_AQUI")) {
+        statusEl.innerHTML = "⚠️ <strong>Modo Local:</strong> Pega tu enlace de Google Apps Script en el código para registrar las notas en tu hoja de cálculo.";
+        return;
+      }
+
+      try {
+        statusEl.textContent = "⏳ Registrando calificación en la hoja del docente...";
+        // Se usa mode: 'no-cors' y text/plain para que funcione sin bloqueos CORS incluso desde archivo local
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(datosReporte)
+        });
+
+        statusEl.innerHTML = "✅ <strong>¡Calificación registrada en Google Sheets correctamente!</strong>";
+      } catch (error) {
+        statusEl.innerHTML = "📶 Sin conexión a Internet. Toma una captura de pantalla de tu nota para entregar al docente.";
+      }
+    }
+
+    // Calificar cuestionario y disparar envío
+    document.getElementById("btnSubmitQuiz").addEventListener("click", () => {
+// ... existing code ... -->
+      scoreBanner.classList.add("show");
+      document.getElementById("btnSubmitQuiz").classList.add("hidden");
+      document.getElementById("btnResetQuiz").classList.remove("hidden");
+      document.getElementById("studentName").disabled = true;
+      document.getElementById("studentCourse").disabled = true;
+
+      // Enviar los datos a Google Sheets
+      enviarCalificacionAGoogleSheets({
+        fecha: new Date().toLocaleString("es-EC"),
+        estudiante: studentName,
+        curso: studentCourse,
+        aciertos: `${score} de ${quizData.length}`,
+        nota: notaSobre10,
+        detalle: detalleRespuestas.join(" | ")
+      });
+    });
+
+    // Reiniciar cuestionario
+// ... existing code ... -->
